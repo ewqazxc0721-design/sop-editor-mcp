@@ -1,0 +1,15 @@
+*.sopzip
+*.bak
+*.exe
+*.asar
+*.zip
+*.tmp
+*.log
+*.pdf
+*.xlsx
+*.pptx
+*.png
+*.jpg
+*.webp
+.env*
+node_modules/

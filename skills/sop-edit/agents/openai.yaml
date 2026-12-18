@@ -1,0 +1,4 @@
+interface:
+  display_name: "SOP 作业指导书编辑"
+  short_description: "查询和编辑 SOP 工序、步骤与物料，核对图片标注及导出结果"
+  default_prompt: "请使用 $sop-edit 读取指定的 .sopzip，核对工序和物料后把修改保存到新副本。"
