@@ -32,7 +32,11 @@ function install() {
     if (!fs.existsSync(dest)) fs.copyFileSync(path.join(source,rel),dest,fs.constants.COPYFILE_EXCL);
   }
   console.log("Skill 已安装",target);
-  if (!options.length) return;
+  if (!options.length) {
+    console.log("请新建 Codex 会话，输入 $sop-edit 并选择一份 SOP 文档。");
+    console.log("本次仅安装技能。如需注册 MCP，请查看 README.md。");
+    return;
+  }
   const server = path.join(target,"scripts","server.js");
   const command = (params) => {
     const result = spawnSync("codex", ["mcp", ...params], {encoding:"utf8",windowsHide:true});

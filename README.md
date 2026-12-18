@@ -1,20 +1,32 @@
 # SOP Editor MCP
 
-用本地 MCP 工具或命令行读取、修改 SOP 编辑器的 `.sopzip` 作业指导书。仓库包含 [sop-edit 技能](skills/sop-edit/SKILL.md)、Node.js 脚本和操作示例。运行脚本需要 **Node.js 22 或更高版本**，只用内置模块，无需 `npm install`。Windows 桌面程序及业务文档须另行准备。
+用 [sop-edit 技能](skills/sop-edit/SKILL.md) 或 MCP 工具读取和编辑本地 `.sopzip` 作业指导书。下载包只含插件、脚本、说明和测试。桌面编辑器和业务文档须另行准备。
+
+## 下载并安装到 Codex
+
+**[下载最新版 ZIP](https://github.com/ewqazxc0721-design/sop-editor-mcp/archive/refs/heads/main.zip)**　无需 GitHub 账号、Git 或 GitHub CLI。
+
+1. 在使用 Codex 的电脑上准备好 [Node.js 22 或更高版本](https://nodejs.org/zh-cn/download)。插件仅使用内置模块，无需 `npm install`。
+2. 将 ZIP **全部解压**，打开含有 `install.js` 的文件夹。Windows 用户双击 **`install-windows.cmd`**。也可在该目录打开终端，执行 `node install.js`。
+3. 提示安装成功后，打开一个新的 Codex 会话，选择一份已关闭的 SOP 文件，输入下面这句话。
+
+> 请用 $sop-edit 读取我提供的 SOP，列出各页工序，标明隐藏页。只读取，不修改文件。
+
+默认安装仅复制技能到当前用户的 Codex 技能目录。安装后可直接调用技能处理已关闭的文件，无需运行桌面编辑器。安装不会自动注册 MCP、授权文档目录或覆盖不同版本的同名技能。
+
+## 选择使用方式
 
 | 工作方式 | 适用场景 | 启动参数 |
 |---|---|---|
 | 独立模式 | 读取、编辑已关闭的文件，仅提供 `sop_read`、`sop_edit` | `--standalone --root <授权目录>` |
-| 已打开的编辑器 | 操作当前未保存内容、图片、版本、提料、导出 | Windows 版 SOP 编辑器 1.13.0 已运行，省略 `--standalone` |
+| 已打开的编辑器 | 操作当前未保存内容、图片、版本、提料、导出 | 已启动支持 MCP 的 Windows 版 SOP 编辑器，省略 `--standalone` |
 | 后台引擎 | 无打开窗口时处理指定文件或批量任务 | `--exe <桌面程序绝对路径>`，也可设 `SOP_EDITOR_EXE` |
 
-## 安装到 Codex
+## 可选操作 · 注册 Codex MCP 服务
 
-使用有仓库读取权限的账号下载独立项目。已下载时可直接进入仓库目录。只安装技能可执行 `node install.js`。若还需注册 MCP，选用下列适合本机的一种方式。安装程序不会覆盖不同版本的同名技能或 MCP 配置。
+需要在客户端直接调用 `sop_*` 工具时，先确认终端能执行 `codex mcp list`。在解压目录选择以下一种方式，替换为自己的实际路径。已有不同的同名 MCP 配置时，安装程序会停止并保留原配置。
 
 ```powershell
-gh repo clone ewqazxc0721-design/sop-editor-mcp
-Set-Location sop-editor-mcp
 # 独立模式，指定一个已有的本地 SOP 目录
 node install.js --root "D:/SOP"
 # 已有桌面版时可改用下一条，跳过上一条
