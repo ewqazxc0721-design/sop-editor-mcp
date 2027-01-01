@@ -156,8 +156,8 @@ function verifyAssets({ zip, manifest, project }) {
 }
 
 function filePath(value) {
-  check(typeof value === "string" && path.isAbsolute(value) && /\.sopzip$/i.test(value),
-    "请明确提供 .sopzip 绝对路径，独立模式无法读取活动文档");
+  check(typeof value === "string" && path.isAbsolute(value) && /\.(?:sopzip|zipsop)$/i.test(value),
+    "请明确提供 .sopzip 或 .zipsop 绝对路径，独立模式无法读取活动文档");
   return path.normalize(value);
 }
 

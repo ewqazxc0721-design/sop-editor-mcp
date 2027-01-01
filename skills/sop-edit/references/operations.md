@@ -1,5 +1,19 @@
 # 操作与示例
 
+## Windows CLI
+
+工具 `sop_read` 对应 `sop read`，其余命令同样去掉 `sop_` 前缀。命令行参数采用 `--字段名 值`。用 `sop schema` 查看完整参数。以下示例只预览当前窗口的第 1 页工序名变更。
+
+```powershell
+$read = sop read --page 1 | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "读取失败" }
+sop edit --revision $read.revision --page 1 --process "复核批次"
+```
+
+要提交上面核对过的修改，给最后一条命令加 `--apply`，回读后再决定是否保存。修改步骤时可用 `--page 1 --step 2 --text "核对标签" --note "记录批次"`。复杂操作的下列 JSON 示例可作为 `--input` 或 `--stdin` 参数，使用已取得的实际版本号。CLI 的 `edit`、`image` 提交时删除 `preview`，用 `--apply` 明确提交。CLI 会话用 `{"command":"edit","args":{...},"apply":true}`，不要把 `apply` 塞进 `args`。
+
+连续操作用 `sop session`，每行传入一个 UTF-8 JSON 对象并等待回复。批量操作部分失败时，单次命令的标准输出保留 `results`，退出码非零。会话在 `result.results` 中保留明细且 `ok` 为假。
+
 以下 JSON 展示工具参数，每次传一行。路径使用虚构的本地示例，调用前替换路径与 `revision`。新输出必须位于授权目录内，父目录已存在，目标文件尚未存在。
 
 ## 读取

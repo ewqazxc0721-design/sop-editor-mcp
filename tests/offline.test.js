@@ -114,6 +114,19 @@ test("standalone CLI reads, previews and writes only the specified archive", asy
   assert.deepEqual(await fs.readFile(file), saved);
 });
 
+test("ZIPSOP aliases still require a valid package and preserve the source", async t => {
+  const {root,original,revision}=await sample(t);
+  const file=path.join(root,"样例.ZIPSOP");
+  const output=path.join(root,"新稿.sopzip");
+  await fs.writeFile(file,original);
+  assert.equal((await run("sop_read",{file})).revision,revision);
+  await run("sop_edit",{file,output,operations,revision});
+  assert.equal((await run("sop_read",{file:output})).metadata.productName,"新产品");
+  assert.deepEqual(await fs.readFile(file),original);
+  await fs.writeFile(file,"not a project");
+  await assert.rejects(run("sop_read",{file}));
+});
+
 test("STORE save-as is exclusive and leaves input unchanged", async t => {
   const { file, original, root, revision } = await sample(t, { compressed: false, descriptor: false });
   const output = path.join(root, "新.sopzip");

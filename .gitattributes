@@ -1,1 +1,4 @@
 install-windows.cmd text eol=crlf
+*.go text eol=lf
+go.mod text eol=lf
+cmd/sop/schema.json text eol=lf
