@@ -1,10 +1,78 @@
-# SOP Editor MCP
+# SOP Editor CLI
 
-用 [sop-edit 技能](skills/sop-edit/SKILL.md) 或 MCP 工具读取和编辑本地 `.sopzip` 作业指导书。下载包只含插件、脚本、说明和测试。桌面编辑器和业务文档须另行准备。
+用 `sop.exe` 控制 Windows 版 SOP 编辑器，读取、修改、保存和导出作业指导书。支持正在编辑的文档和授权目录下的文件。原 MCP 和离线脚本继续可用。公开下载不含桌面编辑器及业务文档。
 
-## 下载并安装到 Codex
+## Windows x64
 
-**[下载最新版 ZIP](https://github.com/ewqazxc0721-design/sop-editor-mcp/archive/refs/heads/main.zip)**　无需 GitHub 账号、Git 或 GitHub CLI。
+配套桌面版 1.15.0 的安装目录包含 `bin\sop.exe`。也可从 [Releases](https://github.com/ewqazxc0721-design/sop-editor-mcp/releases) 下载控制工具包。原生 CLI 无需另装 Node.js，也无需注册 MCP。只下载了工具包时，先打开兼容的桌面编辑器，或通过 `--exe` 指定可信桌面程序的绝对路径（也可设置 `SOP_EDITOR_EXE`）。在解压目录运行时请用 `.\sop.exe`。
+
+```powershell
+sop --version
+sop list
+sop read --view pages
+sop read --page 1
+sop schema edit
+```
+
+`list` 返回授权目录 `roots`。省略 `--file` 代表唯一活动文档，包括未保存内容。无活动窗口时，文件操作需提供 `--file` 绝对路径。多窗口时会拒绝自动选择。下例先预览当前文档第 1 页的工序名。
+
+```powershell
+$p = sop read --page 1 | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "读取失败" }
+sop edit --revision $p.revision --page 1 --process "复检"
+```
+
+核对无误后再提交。活动文档可以撤销，提交后仍需单独保存。
+
+```powershell
+$edit = sop edit --revision $p.revision --page 1 --process "复检" --apply | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "请回读状态，勿重复提交" }
+sop read --page 1
+# 已有保存路径且确认写回时可执行 sop save --revision $edit.revision
+```
+
+| 命令 | 用途 |
+| --- | --- |
+| `sop list`、`sop read` | 查活动文档、目录、工序、步骤、版本和图片 |
+| `sop edit`、`sop image` | 改文字、物料或图片。默认预览，需要 `--revision`，加 `--apply` 才提交 |
+| `sop tool` | 读取 BOM 或按产量计算提料数据 |
+| `sop export` | 如 `sop export --pdf "D:\SOP\新文件.pdf"`，也可选 PPTX、XLSX 或两种 TXT |
+| `sop save` | 显式保存、另存、复制、撤销、重做、快照和回退 |
+| `sop batch` | 先按文件预览，复核后以相同参数和 `confirmation` 提交 |
+
+### 脚本与连续调用
+
+参数名与 `sop schema 命令` 一致。可通过 `--input 文件` 或 `--stdin` 输入一个 UTF-8 JSON 对象。成功向标准输出写入 JSON，失败在标准错误返回 JSON 并以非零状态退出。批量部分成功时仍保留逐项结果，不能重复执行已成功项。详情见[技能操作示例](skills/sop-edit/references/operations.md)。
+
+在同一进程内连续调用时执行 `sop session`，每行传入一个 JSON 请求，每行读取一个 `{"ok":true,"result":...}` 或失败回复。输入结束时进程退出。有失败请求时退出码非零。下面两条只读命令可直接在 PowerShell 中运行。
+
+```powershell
+@('{"command":"list"}','{"command":"read","args":{"view":"pages"}}') | sop session
+```
+
+### 构建与验收
+
+在 Windows 上使用 Go 1.24 以上版本构建，测试辅助脚本用 Node.js 22 以上版本。生产 CLI 只依赖 Go 标准库。运行 `go generate ./cmd/sop` 可以从原工具定义刷新参数表。
+
+```powershell
+go test ./...
+go build -buildvcs=false -trimpath -ldflags "-s -w" -o sop.exe ./cmd/sop
+node --test tests/*.test.js
+```
+
+未指定测试程序时会跳过桌面集成测试。发布前使用 [Windows 验收脚本](tests/acceptance.ps1) 在隔离目录启动兼容桌面版，校验 8 个命令及旧 MCP 兼容性，并可选择执行测速。
+
+```powershell
+.\tests\acceptance.ps1 -Editor "D:\Apps\SOP\SOP编辑器快速版.exe" -BenchmarkOutput ".\benchmark.json"
+```
+
+测速在同机交替执行，丢弃两轮预热。分别统计首次连接、已连接会话和无窗口时的文件读取。可加 `-ReadOnlySample` 传入本地样本，脚本只在副本上运行，结束时核对原件哈希。报告包含中位数、P95 及原始耗时，不收录文档正文。Windows 桌面版 1.15.0 及本仓库离线脚本也可读取后缀为 `.zipsop` 的有效同格式项目包，新建文件建议使用 `.sopzip`。
+
+## 兼容模式与技能安装
+
+### 从源码 ZIP 安装到 Codex
+
+**[下载源码 ZIP](https://github.com/ewqazxc0721-design/sop-editor-mcp/archive/refs/heads/main.zip)**　无需 GitHub 账号、Git 或 GitHub CLI。源码 ZIP 不含编译好的 exe。
 
 1. 在使用 Codex 的电脑上准备好 [Node.js 22 或更高版本](https://nodejs.org/zh-cn/download)。插件仅使用内置模块，无需 `npm install`。
 2. 将 ZIP **全部解压**，打开含有 `install.js` 的文件夹。Windows 用户双击 **`install-windows.cmd`**。也可在该目录打开终端，执行 `node install.js`。

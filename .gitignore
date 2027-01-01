@@ -1,4 +1,8 @@
 *.sopzip
+*.zipsop
+benchmark.json
+*.sop-edit.lock
+*.tmp.ico
 *.bak
 *.exe
 *.asar
